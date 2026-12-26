@@ -1,25 +1,23 @@
-version: '3'
-
+# A GoCD server with the plugin and a Keycloak to log in with. See the Makefile.
 services:
   keycloak:
-      image: quay.io/keycloak/keycloak:17.0.1-legacy
-      environment:
-        ROOT_LOGLEVEL: INFO
-        KEYCLOAK_USER: admin
-        KEYCLOAK_PASSWORD: admin
-        DB_VENDOR: h2
-      ports:
-        - 8080:8080
-      volumes:
-        - data:/opt/jboss/keycloak/standalone/data
-  gocd:
-    image: gocd/gocd-server:v22.3.0
-    volumes:
-      - data:/godata
-      - ./plugins:/godata/plugins
+    image: quay.io/keycloak/keycloak:26.8.4
+    # GoCD and the browser use the same Keycloak URL, so this name has to resolve on the host as well (see README.md).
+    hostname: keycloak
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     ports:
-      - 8153:8153
-      - 8154:8154
-
-volumes:
-  data:
+      - 127.0.0.1:8080:8080
+    volumes:
+      - ./setup-keycloak.sh:/tmp/setup.sh:ro
+  gocd:
+    image: gocd/gocd-server:v26.2.0
+    environment:
+      GOCD_PLUGIN_INSTALL_keycloak: file:///plugins/keycloak.jar
+      GOCD_SERVER_JVM_OPTS: -Dplugin.cd.go.authorization.keycloak.log.level=debug
+    ports:
+      - 127.0.0.1:8153:8153
+    volumes:
+      - ./plugins:/plugins:ro

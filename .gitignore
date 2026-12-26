@@ -1,17 +1,6 @@
-gocd/plugins/
-
-# Intellij files
+.gradle/
 .idea/
-
-# gradle's output dir
+.kotlin/
 build/
-out/
+gocd/plugins/
 *.iml
-
-# the gradle temp dir
-.gradle
-
-# Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
-!gradle-wrapper.jar
-
-classes/
